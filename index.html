@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Melvin Hansen Zulkarnain: undergraduate building AI, computer vision, and IoT projects, including Nyx, a voice and hand-controlled desktop assistant, and Decow, a cattle health collar.">
+<meta property="og:title" content="Melvin Hansen Zulkarnain | Portfolio">
+<meta property="og:description" content="AI, computer vision, and IoT projects: Nyx, Decow, and research.">
+<meta property="og:image" content="img/nyx-speaking.jpg">
+<meta name="theme-color" content="#05031a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 x2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%236d4dff%27/%3E%3Cstop offset=%27.6%27 stop-color=%27%23ff6ad5%27/%3E%3Cstop offset=%271%27 stop-color=%27%2339d5ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2305031a%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2718%27 fill=%27none%27 stroke=%27url(%23g)%27 stroke-width=%276%27/%3E%3C/svg%3E">
+<title>Melvin Hansen Zulkarnain | Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,200..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+  Colour system, from Nyx's own gradient. 60/30/10: indigo night ground,
+  lifted glass surfaces, accents. Violet = Nyx, amber (the complement of the
+  blue-violet ground) = Decow, cyan (analogous) = research, pink = About.
+*/
+:root{
+  --bg:#05031a; --surface:rgba(20,15,52,.62); --surface-solid:#130f33;
+  --ink:#f3efff; --soft:#bdb5dc; --muted:#8a83ab; --line:rgba(196,189,223,.14);
+  --violet:#9a7bff; --violet-hi:#b9a2ff; --pink:#ff6ad5; --cyan:#39d5ff; --amber:#ffb454;
+  --grad:linear-gradient(100deg,#6d4dff,#b14cff 40%,#ff6ad5 70%,#39d5ff);
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 106;font-weight:300;font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+::selection{background:var(--violet);color:#fff}
+.mono{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{width:min(1200px,100% - clamp(36px,8vw,120px));margin-inline:auto}
+
+/* the sky: one canvas behind the whole page */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+.vignette{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(5,3,26,.7) 85%)}
+.glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(154,123,255,.13),transparent 65%);transition:opacity .4s}
+
+/* header + side progress */
+header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(20px,4vw,48px);transition:background .3s,backdrop-filter .3s}
+header.solid{background:rgba(5,3,26,.6);backdrop-filter:blur(14px)}
+.mark{font-weight:900;font-variation-settings:"wdth" 125;font-size:1.15rem;text-decoration:none;letter-spacing:-.02em}
+.mark span{color:var(--violet)}
+nav{display:flex;gap:clamp(14px,2.6vw,34px)}
+nav a{text-decoration:none;font-size:.92rem;color:var(--soft);transition:color .2s}
+nav a:hover,nav a.on{color:var(--ink)}
+.dots{position:fixed;left:clamp(14px,2.4vw,34px);top:50%;transform:translateY(-50%);z-index:30;display:grid;gap:14px}
+.dots a{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .3s,box-shadow .3s,transform .3s;position:relative}
+.dots a.on{background:var(--violet);box-shadow:0 0 14px var(--violet);transform:scale(1.25)}
+.dots a span{position:absolute;left:20px;top:50%;transform:translateY(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;color:var(--soft)}
+.dots a:hover span{opacity:1}
+
+/* HERO: tall, so scrolling flies you into the ring */
+.hero{height:210vh;position:relative}
+.hero-stage{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
+#ring{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.core{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.core b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(20px,2.3vw,30px);letter-spacing:.55em;margin-right:-.55em}
+.core span{color:var(--violet-hi);opacity:.8}
+.say{position:absolute;left:50%;top:calc(41% + 46px);transform:translateX(-50%);width:min(300px,60vw);text-align:center;color:#efeaff;font-size:clamp(14px,1.05vw,16px);line-height:1.45;pointer-events:none}
+.say .cursor{display:inline-block;width:.5em;height:1em;vertical-align:-2px;background:var(--violet-hi);margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.hint{position:absolute;left:50%;top:calc(41% - 74px);transform:translateX(-50%);color:var(--soft);pointer-events:none;transition:opacity .4s}
+.hint i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-right:10px;box-shadow:0 0 10px var(--pink);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.hello{position:absolute;left:0;right:0;bottom:clamp(72px,10vh,110px);text-align:center;pointer-events:none}
+.hello .mono{color:var(--cyan)}
+.hello h1{margin:10px 0 0;font-size:min(4.9vw,8.5vh,6rem);white-space:nowrap;line-height:.92;font-weight:850;text-transform:uppercase;font-variation-settings:"wdth" 120;letter-spacing:-.01em;text-shadow:0 10px 60px rgba(0,0,0,.6)}
+.hello h1 em{font-style:normal;background:linear-gradient(90deg,#ff6ad5,#9a7bff,#39d5ff,#9a7bff,#ff6ad5);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 10s linear infinite}
+@keyframes flow{to{background-position:200% 0}}
+.hello p{margin:12px 0 0;color:var(--soft);font-size:clamp(1rem,1.4vw,1.2rem)}
+.focus{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.focus span{padding:5px 12px;border-radius:999px;background:rgba(20,15,52,.55);backdrop-filter:blur(8px);border:1px solid rgba(180,140,255,.3);color:var(--soft)}
+.focus span:nth-child(1){border-color:rgba(154,123,255,.55)}.focus span:nth-child(2){border-color:rgba(57,213,255,.5)}.focus span:nth-child(3){border-color:rgba(255,180,84,.5)}
+.scrolldown{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:var(--muted);pointer-events:none}
+.scrolldown::after{content:"";display:block;width:1px;height:26px;margin:8px auto 0;background:linear-gradient(var(--violet),transparent);animation:drip 1.8s infinite}
+@keyframes drip{from{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}to{transform:scaleY(0);transform-origin:bottom}}
+
+/* the floating blades around her */
+.blade{position:absolute;z-index:3;width:clamp(190px,15vw,250px);padding:12px 14px 14px;border-radius:16px;background:var(--surface);backdrop-filter:blur(14px);border:1px solid rgba(180,140,255,.28);text-decoration:none;box-shadow:0 24px 60px -24px rgba(0,0,0,.8);transition:border-color .25s,box-shadow .25s;will-change:transform}
+.blade:hover{border-color:var(--acc);box-shadow:0 24px 60px -20px color-mix(in srgb,var(--acc) 60%,transparent)}
+.blade img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;margin-bottom:10px}
+.blade .mono{color:var(--acc)}
+.blade b{display:block;font-size:1.2rem;font-weight:800;font-variation-settings:"wdth" 112;margin-top:2px}
+.blade small{color:var(--soft);font-size:.86rem}
+.blade .bar{display:flex;justify-content:space-between;margin-bottom:8px;color:var(--muted);font:500 10px var(--mono);letter-spacing:.14em}
+.b1{--acc:var(--violet-hi);left:11%;top:13%}
+.b2{--acc:var(--amber);right:10%;top:11%}
+.b3{--acc:var(--cyan);left:8%;top:47%}
+.b4{--acc:var(--cyan);right:7%;top:45%}
+.b3,.b4{width:clamp(170px,13vw,220px)}
+
+/* shared section look */
+section.sec{position:relative;padding-block:clamp(100px,16vh,170px)}
+.head{margin-bottom:clamp(36px,6vh,64px)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--acc)}
+.eyebrow::before{content:"";width:28px;height:2px;border-radius:2px;background:currentColor}
+.head h2{margin:12px 0 0;text-transform:uppercase;font-weight:850;font-variation-settings:"wdth" 120;font-size:clamp(2.6rem,7vw,6rem);line-height:.92}
+.head p{margin:14px 0 0;color:var(--soft);font-size:clamp(1.05rem,1.6vw,1.3rem);max-width:36em}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.facts div{padding:9px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.facts dt{color:var(--acc)}
+.facts dd{margin:0}
+
+/* scrollytelling: text steps scroll, the picture stays */
+.story{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,80px)}
+.steps{display:grid}
+.step{min-height:68vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s}
+.step.on{opacity:1}
+.step .k{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font:600 .8rem var(--mono);margin-bottom:16px;transition:background .3s,color .3s}
+.step.on .k{background:var(--acc);color:#120d2c}
+.step h3{margin:0;font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:800;font-variation-settings:"wdth" 112;line-height:1.1}
+.step p{margin:12px 0 0;color:var(--soft);max-width:30em}
+/* The picture sits dead centre for every step, A included: it sticks with its
+   top at the middle of the screen and is pulled up by half its own height.
+   The column runs 40vh past the steps so it stays put for the last one too. */
+.pin-col{position:relative;margin-bottom:-40vh}
+.pinned{position:sticky;top:50vh;transform:translateY(-50%)}
+.screen{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:#07051a;box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent),0 40px 120px -20px color-mix(in srgb,var(--acc) 45%,transparent)}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .7s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.screen img.on{opacity:1;transform:none}
+.screen .cap{position:absolute;left:16px;bottom:14px;z-index:2;padding:6px 10px;border-radius:7px;background:rgba(7,5,26,.62);backdrop-filter:blur(6px);color:#e3d4ff}
+
+.nyx{--acc:var(--violet-hi)}
+.demo{margin-top:clamp(70px,12vh,130px)}
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.demo-head h3{margin:0;font-size:clamp(1.5rem,2.4vw,2rem);font-weight:800}
+.demo-head span{color:var(--soft)}
+.demo .screen{aspect-ratio:1920/1160}
+.demo video{display:block;width:100%;height:100%;background:#07051a}
+
+/* Decow: the board lights up part by part as you read */
+.decow{--acc:var(--amber)}
+.decow::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40vmax 30vmax at 80% 40%,rgba(255,180,84,.09),transparent 70%);-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.decow .story{grid-template-columns:7fr 5fr}
+.decow .pin-col{order:-1;margin-bottom:-60vh}
+.decow .step{min-height:46vh}
+.board{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,180,84,.35),0 40px 110px -30px rgba(255,138,76,.45)}
+.board img{width:100%;height:min(72vh,760px);object-fit:cover;object-position:50% 45%;filter:saturate(.9) brightness(.72);transition:filter .6s}
+.board .spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 0,transparent 9%,rgba(5,3,26,.55) 22%);transition:background .1s}
+.pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#1a1330;color:var(--amber);display:grid;place-items:center;font:600 .78rem var(--mono);border:2px solid var(--amber);cursor:pointer;transition:transform .3s,background .3s,color .3s;z-index:2}
+.pin::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--amber);opacity:0}
+.pin.on{transform:translate(-50%,-50%) scale(1.2);background:var(--amber);color:#1a1330}
+.pin.on::after{animation:ping 1.3s infinite}
+@keyframes ping{from{transform:scale(.8);opacity:.8}to{transform:scale(1.6);opacity:0}}
+.decow .intro{color:var(--soft);max-width:34em;margin:0 0 10px}
+
+/* research: vertical scroll drives a sideways strip */
+.work{--acc:var(--cyan);height:330vh;position:relative}
+.work-stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.track{display:flex;gap:28px;padding-inline:max(calc((100vw - 1200px)/2),clamp(18px,4vw,60px));will-change:transform}
+.card{flex:0 0 min(560px,78vw);display:grid;gap:14px;padding:14px 14px 26px;border-radius:20px;background:var(--surface);backdrop-filter:blur(10px);border:1px solid var(--line);transition:border-color .3s,box-shadow .3s}
+.card:hover{border-color:rgba(57,213,255,.5);box-shadow:0 30px 80px -30px rgba(57,213,255,.4)}
+.card .ph{aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#0e0b28}
+.card .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.card .ph.duo{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.card .ph.duo img{object-position:center}
+.card h3,.card .meta,.card p{margin-inline:8px}
+.card h3{margin-block:4px 0;font-size:1.45rem;font-weight:750;font-variation-settings:"wdth" 110;line-height:1.2}
+.card .meta{color:var(--cyan);margin-top:-6px}
+.card p{margin-block:0;color:var(--soft);font-size:.98rem}
+.count{display:flex;align-items:center;gap:16px;margin-top:34px;padding-inline:max(calc((100vw - 1200px)/2),clamp(18px,4vw,60px));color:var(--muted)}
+.count .rail{flex:0 0 220px;height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+.count .rail i{display:block;height:100%;width:100%;background:var(--cyan);transform-origin:left;transform:scaleX(0)}
+
+/* about */
+.about{--acc:var(--pink)}
+.about .grid{display:grid;grid-template-columns:minmax(220px,4fr) 8fr;gap:clamp(28px,6vw,90px);align-items:center}
+.portrait{aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(from var(--spin,200deg),#6d4dff,#ff6ad5,#39d5ff,#6d4dff);box-shadow:0 30px 100px -30px rgba(255,106,213,.55)}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;border-radius:50%;border:5px solid var(--bg)}
+.about p{margin:18px 0 0;color:var(--soft);font-size:clamp(1.03rem,1.45vw,1.2rem);max-width:36em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.chips li{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.86rem;color:var(--soft)}
+.chips li:nth-child(4n+1){border-color:rgba(154,123,255,.5)}
+.chips li:nth-child(4n+2){border-color:rgba(57,213,255,.45)}
+.chips li:nth-child(4n+3){border-color:rgba(255,180,84,.45)}
+.chips li:nth-child(4n+4){border-color:rgba(255,106,213,.45)}
+
+/* contact */
+.contact{text-align:center;padding-block:clamp(120px,20vh,200px) 40px}
+.contact h2{margin:0;text-transform:uppercase;font-weight:900;font-variation-settings:"wdth" 122;font-size:clamp(3rem,11vw,9rem);line-height:.9}
+.contact p{color:var(--soft);max-width:30em;margin:20px auto 36px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{text-decoration:none;padding:13px 26px;border-radius:999px;border:1px solid rgba(196,189,223,.35);font-weight:500;font-size:.95rem;background:rgba(20,15,52,.5);backdrop-filter:blur(8px);transition:border-color .2s,transform .2s}
+.btn:hover{border-color:#fff;transform:translateY(-2px)}
+.btn.solid{background:linear-gradient(100deg,#6d4dff,#b14cff 55%,#ff6ad5);border-color:transparent;color:#fff;box-shadow:0 14px 40px -12px rgba(154,76,255,.7)}
+footer{margin-top:110px;display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;border-top:1px solid rgba(196,189,223,.1);padding-top:22px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-height:860px){
+  .blade img{display:none}
+  .b3{top:42%}.b4{top:40%}
+}
+@media (max-width:900px){
+  .hello h1{font-size:clamp(2rem,10.5vw,3.4rem);white-space:normal}
+  nav{display:none}
+  .dots{display:none}
+  .blade{display:none}
+  .story,.decow .story,.about .grid{grid-template-columns:1fr}
+  /* on a phone the picture rides at the top while the steps scroll under it */
+  .pin-col,.decow .pin-col{order:-1;position:sticky;top:64px;z-index:2;padding-bottom:12px;background:linear-gradient(var(--bg) 85%,transparent)}
+  .pin-col,.decow .pin-col{margin-bottom:0}
+  .pinned{position:relative;top:0;transform:none}
+  .board img{height:38vh}
+  .screen .cap{font-size:.6rem;left:10px;bottom:10px}
+  .step{min-height:46vh;padding-block:26px}
+  .work{height:auto}
+  .work-stage{position:relative;height:auto;padding-block:90px}
+  .track{flex-direction:column;transform:none!important}
+  .card{flex-basis:auto}
+  .count{display:none}
+  .portrait{max-width:260px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none}
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<header id="hdr">
+  <a class="mark" href="#top">MH<span>Z</span></a>
+  <nav aria-label="Main"><a href="#nyx">Nyx</a><a href="#decow">Decow</a><a href="#work">Research</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</header>
+<div class="dots" aria-hidden="true">
+  <a href="#top"><span class="mono">Start</span></a><a href="#nyx"><span class="mono">Nyx</span></a><a href="#decow"><span class="mono">Decow</span></a><a href="#work"><span class="mono">Research</span></a><a href="#about"><span class="mono">About</span></a><a href="#contact"><span class="mono">Contact</span></a>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="top" data-dot="0">
+    <div class="hero-stage" id="heroStage">
+      <canvas id="ring" aria-label="Nyx's ring. Click it and she says hello."></canvas>
+      <div class="hint mono" id="hint"><i></i>Click the ring</div>
+      <div class="core" id="core"><b>NYX</b><span class="mono" id="state">standby</span></div>
+      <div class="say" id="say" aria-live="polite"></div>
+
+      <a class="blade b1" href="#nyx" data-depth="1.2"><div class="bar"><span>01 · Blade</span><span>✕</span></div><img src="img/nyx-gestures.jpg" alt=""><span class="mono">AI assistant</span><b>Nyx</b><small>You are standing in her right now.</small></a>
+      <a class="blade b2" href="#decow" data-depth="1"><div class="bar"><span>02 · Blade</span><span>✕</span></div><img src="img/decow-board.jpg" alt="" style="object-position:50% 60%"><span class="mono">Hardware</span><b>Decow</b><small>A collar that watches over cattle.</small></a>
+      <a class="blade b3" href="#work" data-depth=".7"><span class="mono">Research</span><b>Proctoring System</b><small>Multimodal AI</small></a>
+      <a class="blade b4" href="#work" data-depth=".8"><span class="mono">Research</span><b>Adaptive Traffic Light</b><small>Computer vision</small></a>
+
+      <div class="hello" id="hello">
+        <div class="mono">Hi, I'm</div>
+        <h1>Melvin Hansen <em>Zulkarnain</em></h1>
+        <p>I build things that see, listen, and sense.</p>
+        <div class="focus mono"><span>AI</span><span>Computer vision</span><span>IoT &amp; hardware</span></div>
+      </div>
+      <div class="scrolldown mono" id="scrolldown">Scroll to fly in</div>
+    </div>
+  </section>
+
+  <!-- 01 NYX -->
+  <section class="sec nyx" id="nyx" data-dot="1">
+    <div class="wrap">
+      <div class="head rv">
+        <span class="eyebrow mono">01 · AI desktop assistant</span>
+        <h2>Nyx</h2>
+        <p>A desktop AI assistant you talk to and steer with your hands.</p>
+        <dl class="facts mono"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Role</dt><dd>Solo, design &amp; engineering</dd></div></dl>
+      </div>
+
+      <div class="story">
+        <div class="steps" id="nyxSteps">
+          <div class="step" data-i="0"><span class="k">A</span><h3>Voice first</h3><p>She wakes on her name, transcribes speech on the device, and answers out loud with live subtitles under the ring.</p></div>
+          <div class="step" data-i="1"><span class="k">B</span><h3>Hand control</h3><p>A webcam reads fifteen gestures and draws your hand on screen. Pinch a window to grab it, fling it away to close it, or pinch the core to make her listen.</p></div>
+          <div class="step" data-i="2"><span class="k">C</span><h3>Blades &amp; dock</h3><p>Pages, searches, and videos open as floating windows around her. Stack them, sweep them into the dock, and bring them back later.</p></div>
+          <div class="step" data-i="3"><span class="k">D</span><h3>Reader view</h3><p>Articles are stripped down to their words and pictures and restyled in her colours, so reading never leaves the interface.</p></div>
+          <div class="step" data-i="4"><span class="k">E</span><h3>A living interface</h3><p>The core is drawn by a shader and reacts to her voice and state, while the colours keep drifting through the gradient.</p></div>
+        </div>
+        <div class="pin-col">
+          <div class="pinned">
+            <div class="screen" id="nyxScreen">
+              <img class="on" src="img/nyx-speaking.jpg" alt="Nyx's ring speaking, with the subtitle under it">
+              <img src="img/nyx-gestures.jpg" alt="A hand skeleton pinching a blade to move it" loading="lazy">
+              <img src="img/nyx-dock.jpg" alt="Blades minimised into the dock under the ring" loading="lazy">
+              <img src="img/nyx-blades.jpg" alt="An article open in reader view beside the ring" loading="lazy">
+              <img src="img/nyx-idle.jpg" alt="The ring in standby, waiting for her name" loading="lazy">
+              <span class="cap mono" id="nyxCap">Voice · live subtitles</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo rv">
+        <div class="demo-head"><h3>See it run</h3><span class="mono">Real screen recording · 2:45 · sound on</span></div>
+        <div class="screen">
+          <video controls preload="none" playsinline poster="img/nyx-demo-poster.jpg"><source src="nyx-demo.mp4" type="video/mp4"></video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 DECOW -->
+  <section class="sec decow" id="decow" data-dot="2">
+    <div class="wrap">
+      <div class="head rv">
+        <span class="eyebrow mono">02 · Smart cattle health collar</span>
+        <h2>Decow</h2>
+        <p>A collar that keeps an eye on cattle health.</p>
+        <dl class="facts mono"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Role</dt><dd>Group project, hardware &amp; firmware</dd></div></dl>
+      </div>
+      <div class="story">
+        <div class="pin-col">
+          <div class="pinned">
+            <figure class="board" id="board" style="margin:0">
+              <img src="img/decow-board.jpg" alt="Decow electronics hand-soldered on a protoboard inside a white 3D-printed case">
+              <div class="spot" id="spot"></div>
+              <button class="pin" style="left:49%;top:12%" aria-label="Part 1">1</button>
+              <button class="pin" style="left:42%;top:40%" aria-label="Part 2">2</button>
+              <button class="pin" style="left:60%;top:34%" aria-label="Part 3">3</button>
+              <button class="pin" style="left:44%;top:54%" aria-label="Part 4">4</button>
+              <button class="pin" style="left:55%;top:72%" aria-label="Part 5">5</button>
+              <button class="pin" style="left:21%;top:24%" aria-label="Part 6">6</button>
+            </figure>
+          </div>
+        </div>
+        <div class="steps" id="decowSteps">
+          <p class="intro rv">An ESP32 reads body temperature and movement, then sends the readings to a Supabase database, so a farmer can check every cow from a phone and spot a fever or an unusually still animal early. Scroll, and the board lights up part by part.</p>
+          <div class="step" data-i="0"><span class="k">1</span><h3>DS18B20 probe</h3><p>Waterproof temperature sensor that reads body temperature.</p></div>
+          <div class="step" data-i="1"><span class="k">2</span><h3>Probe terminal</h3><p>Connects the probe, with a built-in 4.7 kΩ pull-up.</p></div>
+          <div class="step" data-i="2"><span class="k">3</span><h3>MPU6050</h3><p>Accelerometer and gyroscope, to notice an animal that stops moving.</p></div>
+          <div class="step" data-i="3"><span class="k">4</span><h3>ESP32</h3><p>Reads every sensor and sends the data over Wi-Fi.</p></div>
+          <div class="step" data-i="4"><span class="k">5</span><h3>TP4056</h3><p>Charges the 2000 mAh Li-Po battery that powers the collar.</p></div>
+          <div class="step" data-i="5"><span class="k">6</span><h3>3D-printed case</h3><p>Designed to fit the hand-soldered board, taken from a breadboard prototype to this.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 RESEARCH -->
+  <section class="work" id="work" data-dot="3">
+    <div class="work-stage" id="workStage">
+      <div class="wrap head" style="margin-bottom:34px">
+        <span class="eyebrow mono">03 · Research &amp; team projects</span>
+        <h2>More work</h2>
+      </div>
+      <div class="track" id="track">
+        <article class="card">
+          <div class="ph duo"><img src="img/old-2.jpg" alt="Webcam frame flagged suspicious as the student looks away"><img src="img/old-3.jpg" alt="Webcam frame flagged suspicious as the student holds up a phone"></div>
+          <h3>Multimodal Proctoring System</h3>
+          <div class="meta mono">2026 · Researcher &amp; paper author</div>
+          <p>Monitors online exams by combining visual and behavioural signals. It flags moments such as looking away or holding up a phone, each with a confidence score, so a proctor only reviews what matters.</p>
+        </article>
+        <article class="card">
+          <div class="ph"><img src="img/old-4.jpg" alt="Intersection analysis counting vehicles per lane"></div>
+          <h3>Smart Adaptive Traffic Light</h3>
+          <div class="meta mono">2026 · Computer vision researcher</div>
+          <p>Counts the vehicles waiting in each lane and gives the busiest lanes a longer green light, using multi-colour-space detection, edge detection, and segmentation.</p>
+        </article>
+        <article class="card">
+          <div class="ph duo"><img src="img/old-5.jpg" alt="Streamlit topic classification app"><img src="img/old-6.jpg" alt="Accuracy chart of four models"></div>
+          <h3>User Preference Topic Classification</h3>
+          <div class="meta mono">2026 · Researcher &amp; paper author</div>
+          <p>Infers what a user is interested in from the text they write. Four models trained on 45,000 texts across 9 topics; TF-IDF with a linear SVM won at 82.22% accuracy.</p>
+        </article>
+        <article class="card">
+          <div class="ph"><img src="img/old-1.jpg" alt="Game recommendation screen with racing game results"></div>
+          <h3>Game Recommendation System</h3>
+          <div class="meta mono">2026 · Frontend developer</div>
+          <p>Suggests games to match each player's taste, filtered by genre, platform, and year. The team compared cosine similarity, KNN, and K-means; I built the interface.</p>
+        </article>
+      </div>
+      <div class="count mono"><span id="countNum">01 / 04</span><span class="rail"><i id="rail"></i></span><span>Keep scrolling</span></div>
+    </div>
+  </section>
+
+  <!-- 04 ABOUT -->
+  <section class="sec about" id="about" data-dot="4">
+    <div class="wrap grid">
+      <div class="portrait rv" id="portrait"><img src="img/old-0.jpg" alt="Melvin Hansen Zulkarnain in a black suit, waving"></div>
+      <div class="rv">
+        <span class="eyebrow mono">04 · The person behind them</span>
+        <div class="head" style="margin:0"><h2>About me</h2></div>
+        <p>I'm an undergraduate student who enjoys turning ideas into things that actually work. My projects range from an AI assistant you control with your voice and hands, to a sensor collar that monitors cattle health, to research in computer vision and natural language processing. I like working on every layer of a project: training the model, writing the firmware, soldering the board, and designing the interface people use. Research and competitions taught me to break problems down carefully, and building Nyx and Decow taught me to see them through to the end.</p>
+        <ul class="chips" aria-label="Skills"><li>Python</li><li>Computer vision</li><li>ESP32 firmware</li><li>NLP</li><li>Soldering &amp; hardware</li><li>Machine learning</li></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="contact" id="contact" data-dot="5">
+  <div class="wrap">
+    <h2 class="rv">Let's <span class="grad-text">talk</span></h2>
+    <p class="rv">Open to internships, collaborations, and interesting problems.</p>
+    <div class="btns rv">
+      <a class="btn solid" href="mailto:melvinhansen06@gmail.com">Email me</a>
+      <a class="btn" href="https://www.linkedin.com/in/melvin-hansen-zulkarnain-139320283/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://wa.me/6282284965559" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <footer><span>© 2026 Melvin Hansen Zulkarnain</span><span class="mono">Built with the colours of Nyx</span></footer>
+  </div>
+</section>
+
+<script>
+(function(){
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  var W = innerWidth, H = innerHeight;
+  var mx = 0, my = 0, tmx = 0, tmy = 0;   // mouse, -1..1, smoothed
+  var heroP = 0;                          // 0..1 how far we have flown into the ring
+
+  // The gradient stops, the same four as the app.
+  var STOPS = [[109,77,255],[177,76,255],[255,106,213],[57,213,255]];
+  function grad(t){ t = ((t % 1) + 1) % 1 * STOPS.length; var i = Math.floor(t), f = t - i, a = STOPS[i], b = STOPS[(i+1) % STOPS.length];
+    return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, a[2]+(b[2]-a[2])*f] }
+  function rgba(c, a){ return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a+')' }
+
+  /* ---------- sky: drifting stars with parallax, and slow colour clouds ---------- */
+  var sky = document.getElementById('sky'), sx = sky.getContext('2d');
+  var stars = [];
+  function seedStars(){ stars = []; var n = Math.round(W * H / 5200);
+    for (var i = 0; i < n; i++) stars.push({ x: Math.random()*W, y: Math.random()*H, z: Math.random(), t: Math.random()*6.28 }) }
+  function drawSky(t){
+    sx.setTransform(DPR,0,0,DPR,0,0);
+    sx.fillStyle = '#05031a'; sx.fillRect(0,0,W,H);
+    // three soft clouds wandering through the gradient
+    for (var k = 0; k < 3; k++) {
+      var ang = t*0.05 + k*2.1, cx = W*(.5 + .32*Math.cos(ang)) - mx*30*(k+1), cy = H*(.45 + .28*Math.sin(ang*1.3)) - my*20*(k+1);
+      var r = Math.max(W,H)*.55, g = sx.createRadialGradient(cx,cy,0,cx,cy,r), c = grad(t*0.03 + k*.33);
+      g.addColorStop(0, rgba(c, .16)); g.addColorStop(1, rgba(c, 0));
+      sx.fillStyle = g; sx.fillRect(0,0,W,H);
+    }
+    var scrollShift = scrollY * 0.15;
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i], d = .3 + s.z;
+      var x = (s.x - mx*28*d + W) % W, y = ((s.y - scrollShift*d - my*18*d) % H + H) % H;
+      var a = .25 + .55*s.z*(.6 + .4*Math.sin(t*1.5 + s.t));
+      sx.fillStyle = s.z > .85 ? rgba(grad(s.t/6.28 + t*.02), a) : 'rgba(225,215,255,'+a+')';
+      sx.fillRect(x, y, d*1.6, d*1.6);
+    }
+  }
+
+  /* ---------- the ring: Nyx's spectrum, drawn in 2D ---------- */
+  var ring = document.getElementById('ring'), rx = ring.getContext('2d');
+  var BARS = 160, level = 0, talk = 0;
+  function drawRing(t){
+    var w = ring.clientWidth, h = ring.clientHeight;
+    rx.setTransform(DPR,0,0,DPR,0,0); rx.clearRect(0,0,w,h);
+    if (heroP > .98) return;
+    var cx = w/2 + mx*14, cy = h*.41 + my*10;
+    var R = Math.min(w*.12, h*.155, 220) * (1 + heroP*2.2);
+    // how close the mouse is to the ring makes it lean towards you
+    var px = (mx*.5+.5)*w, py = (my*.5+.5)*h, mAng = Math.atan2(py-cy, px-cx), mDist = Math.hypot(px-cx, py-cy);
+    var near = Math.max(0, 1 - Math.abs(mDist - R)/(R*1.2));
+    level += ((talk ? .55 + .45*Math.abs(Math.sin(t*9)*Math.sin(t*3.7)) : .12) - level) * .12;
+    rx.globalAlpha = 1 - heroP;
+    rx.globalCompositeOperation = 'lighter';
+    // faint inner circles
+    rx.lineWidth = 1.2;
+    rx.strokeStyle = rgba(grad(t*.06), .35); rx.beginPath(); rx.arc(cx,cy,R*.86,0,6.283); rx.stroke();
+    rx.strokeStyle = rgba(grad(t*.06+.5), .18); rx.beginPath(); rx.arc(cx,cy,R*.66,0,6.283); rx.stroke();
+    rx.setLineDash([2,6]); rx.strokeStyle = rgba(grad(t*.06+.25), .25); rx.beginPath(); rx.arc(cx,cy,R*.76,t*.2,t*.2+6.283); rx.stroke(); rx.setLineDash([]);
+    // the bars
+    rx.lineCap = 'round';
+    for (var i = 0; i < BARS; i++) {
+      var a = i/BARS*6.283 - 1.5708;
+      var wave = Math.sin(a*3 + t*1.6)*.5 + Math.sin(a*5 - t*2.3)*.35 + Math.sin(a*11 + t*4.1)*.15;
+      var lean = Math.pow(Math.max(0, Math.cos(a - mAng)), 6) * near;
+      var len = R*(.08 + level*.28*(1 + wave) + lean*.35 + .03*Math.sin(t*2 + i));
+      var c = grad(i/BARS - t*.07);
+      var x0 = cx + Math.cos(a)*R, y0 = cy + Math.sin(a)*R, x1 = cx + Math.cos(a)*(R+len), y1 = cy + Math.sin(a)*(R+len);
+      rx.strokeStyle = rgba(c, .16); rx.lineWidth = 7; rx.beginPath(); rx.moveTo(x0,y0); rx.lineTo(x1,y1); rx.stroke();
+      rx.strokeStyle = rgba(c, .85); rx.lineWidth = 2.2; rx.beginPath(); rx.moveTo(x0,y0); rx.lineTo(x1,y1); rx.stroke();
+    }
+    // the bright rim
+    var rim = rx.createLinearGradient(cx-R, cy-R, cx+R, cy+R);
+    rim.addColorStop(0, rgba(grad(t*.07),1)); rim.addColorStop(.5, rgba(grad(t*.07+.4),1)); rim.addColorStop(1, rgba(grad(t*.07+.75),1));
+    rx.strokeStyle = rim; rx.lineWidth = 3; rx.beginPath(); rx.arc(cx,cy,R*.98,0,6.283); rx.stroke();
+    rx.globalCompositeOperation = 'source-over'; rx.globalAlpha = 1;
+  }
+
+  function size(){ W = innerWidth; H = innerHeight;
+    sky.width = W*DPR; sky.height = H*DPR;
+    ring.width = ring.clientWidth*DPR; ring.height = ring.clientHeight*DPR; seedStars() }
+  addEventListener('resize', size); size();
+
+  addEventListener('pointermove', function(e){ tmx = e.clientX/W*2 - 1; tmy = e.clientY/H*2 - 1;
+    var g = document.getElementById('glow'); g.style.transform = 'translate('+e.clientX+'px,'+e.clientY+'px)' });
+
+  /* ---------- talking: click the ring and she introduces herself ---------- */
+  var LINES = ["Hi, I'm Nyx.", "Melvin built me to listen, talk back, and follow his hands.", "Scroll down and I'll show you around."];
+  var say = document.getElementById('say'), stateEl = document.getElementById('state'), hint = document.getElementById('hint'), busy = false;
+  function speak(){
+    if (busy) return; busy = true; hint.style.opacity = 0;
+    var li = 0;
+    stateEl.textContent = 'listening';
+    setTimeout(function next(){
+      if (li >= LINES.length) { talk = 0; stateEl.textContent = 'standby'; busy = false; setTimeout(function(){ if(!busy) say.textContent='' }, 4000); return }
+      var s = LINES[li++], n = 0; talk = 1; stateEl.textContent = 'speaking';
+      (function type(){ say.innerHTML = s.slice(0, n) + '<span class="cursor"></span>';
+        if (n++ < s.length) setTimeout(type, still ? 0 : 34); else { talk = 0; setTimeout(next, 1100) } })();
+    }, 500);
+  }
+  ring.addEventListener('click', function(e){
+    var r = ring.getBoundingClientRect(), cx = r.width/2, cy = r.height*.41, R = Math.min(r.width*.12, r.height*.155, 220);
+    if (Math.hypot(e.clientX - r.left - cx, e.clientY - r.top - cy) < R*1.5) speak();
+  });
+
+  /* ---------- scroll: the fly-in, the stories, the sideways strip ---------- */
+  var hero = document.querySelector('.hero'), blades = [].slice.call(document.querySelectorAll('.blade'));
+  var hello = document.getElementById('hello'), core = document.getElementById('core'), sd = document.getElementById('scrolldown'), hdr = document.getElementById('hdr');
+  var work = document.getElementById('work'), track = document.getElementById('track'), rail = document.getElementById('rail'), countNum = document.getElementById('countNum');
+  var narrow = matchMedia('(max-width:900px)');
+
+  function onScroll(){
+    var y = scrollY;
+    heroP = Math.min(1, Math.max(0, y / (hero.offsetHeight - H)));
+    var e = heroP*heroP;
+    hello.style.opacity = 1 - heroP*2.2; hello.style.transform = 'translateY(' + (-heroP*80) + 'px)';
+    core.style.opacity = say.style.opacity = 1 - heroP*2.5; sd.style.opacity = 1 - heroP*4; hint.style.opacity = busy ? 0 : 1 - heroP*4;
+    blades.forEach(function(b, i){
+      var d = +b.dataset.depth, dx = (i % 2 ? 1 : -1) * e * 900 * d, dy = (i < 2 ? -1 : 1) * e * 380 * d;
+      b.style.opacity = 1 - heroP*1.6;
+      b.dataset.fly = dx + ',' + dy;
+    });
+    hdr.classList.toggle('solid', y > H*.6);
+
+    if (!narrow.matches) {
+      var top = work.offsetTop, span = work.offsetHeight - H, p = Math.min(1, Math.max(0, (y - top)/span));
+      var max = track.scrollWidth - innerWidth;
+      track.style.transform = 'translateX(' + (-p*max) + 'px)';
+      rail.style.transform = 'scaleX(' + p + ')';
+      countNum.textContent = '0' + Math.min(4, 1 + Math.round(p*3)) + ' / 04';
+    }
+    var port = document.getElementById('portrait'); port.style.setProperty('--spin', (200 + y*.08) + 'deg');
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // one loop for every moving thing, paused when the tab is hidden
+  // Capped at 60 fps: on a 240 Hz panel an uncapped loop draws four times the frames for nothing.
+  var t0 = performance.now(), last = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (document.hidden || now - last < 15.5) return;
+    last = now;
+    var t = still ? 0 : (now - t0)/1000;
+    mx += (tmx - mx)*.06; my += (tmy - my)*.06;
+    drawSky(t);
+    if (heroP < .99) drawRing(t);
+    if (heroP < .99) blades.forEach(function(b, i){
+      var d = +b.dataset.depth, f = (b.dataset.fly || '0,0').split(',');
+      var bob = still ? 0 : Math.sin(t*.8 + i*1.7)*8;
+      b.style.transform = 'translate(' + (+f[0] - mx*24*d) + 'px,' + (+f[1] - my*18*d + bob) + 'px) rotate(' + ((i%2?2:-3) + mx*2) + 'deg)';
+    });
+  }
+  requestAnimationFrame(frame);
+
+  // Scrollytelling: the step whose middle is nearest the middle of the screen
+  // is "on". Worked out from positions on every scroll rather than from
+  // intersection events: those arrive in batches on a fast scroll, and going
+  // back up could leave the text on one step and the picture on another.
+  // Above the first step the first stays on, below the last the last does.
+  var stories = [];
+  function story(stepsId, onStep){
+    var st = { steps: [].slice.call(document.querySelectorAll('#' + stepsId + ' .step')), onStep: onStep, cur: -1 };
+    stories.push(st); pickSteps();
+  }
+  function pickSteps(){
+    var mid = innerHeight / 2;
+    stories.forEach(function(st){
+      var best = 0, bestD = Infinity;
+      st.steps.forEach(function(s, i){ var r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height/2 - mid); if (d < bestD) { bestD = d; best = i } });
+      if (best === st.cur) return;
+      st.cur = best;
+      st.steps.forEach(function(s, i){ s.classList.toggle('on', i === best) });
+      st.onStep(+st.steps[best].dataset.i);
+    });
+  }
+  var pickQueued = false;
+  addEventListener('scroll', function(){ if (pickQueued) return; pickQueued = true; requestAnimationFrame(function(){ pickQueued = false; pickSteps() }) }, { passive: true });
+  addEventListener('resize', pickSteps);
+
+  // The lock: once the scroll comes to rest inside a story, glide the nearest
+  // step to the middle of the screen. It follows the way you were going, so a
+  // short flick moves on to the next step instead of being pulled back, and at
+  // either end it lets go, so you can always leave the story.
+  var lastY = scrollY, dir = 0, idle = 0;
+  function settle(){
+    if (still || narrow.matches) return;
+    var mid = innerHeight / 2;
+    stories.forEach(function(st){
+      var rs = st.steps.map(function(s){ return s.getBoundingClientRect() });
+      if (rs[0].top > mid || rs[rs.length-1].bottom < mid) return;
+      var i = 0, best = Infinity;
+      rs.forEach(function(r, j){ var d = Math.abs(r.top + r.height/2 - mid); if (d < best) { best = d; i = j } });
+      var d = rs[i].top + rs[i].height/2 - mid;
+      if (dir > 0 && d < -50) { if (i === rs.length - 1) return; i++ }
+      else if (dir < 0 && d > 50) { if (i === 0) return; i-- }
+      var off = rs[i].top + rs[i].height/2 - mid;
+      if (Math.abs(off) > 3) scrollBy({ top: off, behavior: 'smooth' });
+    });
+  }
+  addEventListener('scroll', function(){
+    var y = scrollY; if (y !== lastY) dir = y > lastY ? 1 : -1; lastY = y;
+    clearTimeout(idle); idle = setTimeout(settle, 160);
+  }, { passive: true });
+  var shots = [].slice.call(document.querySelectorAll('#nyxScreen img')), nyxCap = document.getElementById('nyxCap');
+  var CAPS = ['Voice · live subtitles', 'Hands · pinch the bar to grab a blade', 'Blades · minimised ones wait in the dock', 'Reader · articles in her colours', 'Standby · the core breathes'];
+  story('nyxSteps', function(i){ shots.forEach(function(s, j){ s.classList.toggle('on', i === j) }); nyxCap.textContent = CAPS[i] });
+
+  var pins = [].slice.call(document.querySelectorAll('.pin')), spot = document.getElementById('spot');
+  function lightPin(i){ pins.forEach(function(p, j){ p.classList.toggle('on', i === j) });
+    spot.style.setProperty('--x', pins[i].style.left); spot.style.setProperty('--y', pins[i].style.top) }
+  story('decowSteps', lightPin); lightPin(0);
+  pins.forEach(function(p, i){ p.addEventListener('click', function(){ var s = document.querySelectorAll('#decowSteps .step')[i]; s.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }) }) });
+
+  // nav: which section are we in
+  var secs = [].slice.call(document.querySelectorAll('[data-dot]')), dots = [].slice.call(document.querySelectorAll('.dots a')), links = [].slice.call(document.querySelectorAll('nav a'));
+  var io2 = new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return; var i = +e.target.dataset.dot;
+    dots.forEach(function(d, j){ d.classList.toggle('on', i === j) }); links.forEach(function(l, j){ l.classList.toggle('on', i === j + 1) }) }) }, { rootMargin: '-50% 0px -50% 0px' });
+  secs.forEach(function(s){ io2.observe(s) });
+
+  // gentle reveals
+  var io3 = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io3.unobserve(e.target) } }) }, { threshold: .12 });
+  document.querySelectorAll('.rv').forEach(function(el){ io3.observe(el) });
+})();
+</script>
+</body>
+</html>
